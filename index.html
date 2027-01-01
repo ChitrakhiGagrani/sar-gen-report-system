@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SAR-GEN | Suspicious Activity Report Generation System</title>
+<title>SAR-GEN | Synthetic Evidence Revision Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -314,49 +314,81 @@
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important; transition:none !important;}
   }
+
+  .case-controls{padding:14px 18px;border-bottom:1px solid var(--hairline);}
+  .case-controls label{display:block;font-family:'IBM Plex Mono',monospace;font-size:12px;margin-bottom:5px;}
+  .case-controls select{width:100%;padding:8px;border:1px solid var(--hairline);font:inherit;background:var(--white);color:var(--ink);}
+  #apiStatus,.scope-note,#changeNotice{font-size:12.5px;color:var(--slate);margin-top:8px;}
+  .draft-actions{display:flex;flex-wrap:wrap;gap:8px;}
+  .rescan-btn:disabled{opacity:.45;cursor:not-allowed;}
+  .narrative-out{font-size:13px;line-height:1.6;overflow-wrap:anywhere;}
+  #claimList{margin-top:12px;display:grid;gap:6px;}
+  .claim{border-top:1px solid var(--hairline);padding:8px 0;font-size:13px;}
+  .claim strong{display:block;color:var(--ink);}
+  .claim small{display:block;color:var(--slate);font-family:'IBM Plex Mono',monospace;overflow-wrap:anywhere;}
+  .claim.changed{border-left:3px solid var(--audit-green);padding-left:8px;}
+  .ledger-row{grid-template-columns:64px minmax(60px,1fr) minmax(72px,90px) minmax(56px,78px);}
+  @media (max-width:460px){.wrap{padding:0 16px}.hero-stats{gap:16px}.ledger-row{gap:4px;padding:11px 10px;font-size:11px}.case-file-head{padding:12px 10px}.status-chip{padding:2px 4px}.stamp{right:0}.arch-diagram{padding:6px;overflow:auto}.hero-stats .stat span{font-size:10px}}
 </style>
 </head>
 <body>
 
 <header>
   <nav class="wrap">
-    <div class="brand"><span class="dot"></span>SAR&#8209;GEN <small>/ case no. 2026&#8209;0114</small></div>
+    <div class="brand"><span class="dot"></span>SAR&#8209;GEN <small>/ evidence revision lab</small></div>
     <div class="links">
       <a href="#pipeline">Pipeline</a>
       <a href="#architecture">Architecture</a>
       <a href="#benchmark">Benchmark</a>
       <a href="#stack">Stack</a>
     </div>
-    <a class="gh-btn" href="#" id="ghLink">View on GitHub &rarr;</a>
+    <a class="gh-btn" href="https://github.com/ChitrakhiGagrani/sar-gen-report-system" id="ghLink">View on GitHub &rarr;</a>
   </nav>
 </header>
 
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow">AML Compliance &middot; LLM Agent Pipeline</span>
-      <h1 class="display">Suspicious activity,<br><em>narrated automatically.</em></h1>
-      <p class="lede">An end-to-end system that reads unstructured transaction data, cross-references customer profiles, flags fraud patterns, and drafts audit-ready Suspicious Activity Reports, with every decision left traceable.</p>
+      <span class="eyebrow">Synthetic financial cases &middot; CaseDelta</span>
+      <h1 class="display">Financial case reports,<br><em>grounded in evidence.</em></h1>
+      <p class="lede">Explore how financial case drafts change when ledger or identity evidence is corrected. The local Python API validates fictional records, generates a deterministic draft, and attaches current evidence citations for human review.</p>
       <div class="hero-stats">
-        <div class="stat"><b>4</b><span>Agent Stages</span></div>
-        <div class="stat"><b>100%</b><span>Traceable Output</span></div>
-        <div class="stat"><b>&darr;</b><span>Drafting Time</span></div>
-        <div class="stat"><b>1</b><span>Docker Image</span></div>
+        <div class="stat"><b>24</b><span>Fictional cases</span></div>
+        <div class="stat"><b>4</b><span>Claims per draft</span></div>
+        <div class="stat"><b>4</b><span>Revision types</span></div>
       </div>
     </div>
 
     <div class="case-file">
-      <div class="stamp" id="stamp">FLAGGED</div>
+      <div class="stamp" id="stamp">REVIEW</div>
       <div class="case-file-head">
-        <span>Live Ledger Scan</span>
-        <span class="id" id="caseId">CASE&#8209;7734</span>
+        <span>Synthetic ledger snapshot</span>
+        <span class="id" id="caseId">No case</span>
+      </div>
+      <div class="case-controls">
+        <label for="caseSelect">Fictional case</label>
+        <select id="caseSelect" disabled><option>Connecting to backend…</option></select>
+        <label for="draftMode" style="margin-top:10px">Drafting mode</label>
+        <select id="draftMode">
+          <option value="deterministic">Deterministic baseline (offline)</option>
+          <option value="gemini" id="geminiOption" disabled>Gemini (key required)</option>
+        </select>
+        <p id="modelStatus" class="scope-note">Checking optional Gemini connection…</p>
+        <p id="apiStatus" role="status" aria-live="polite">Connecting to local API…</p>
       </div>
       <div class="ledger" id="ledger">
         <!-- rows injected by JS -->
       </div>
       <div class="case-file-foot">
-        <div class="narrative-out" id="narrative">Awaiting scan<span class="caret"></span></div>
-        <button class="rescan-btn" id="rescanBtn">Run Scan &rarr;</button>
+        <div class="narrative-out" id="narrative" aria-live="polite">Awaiting initial draft.</div>
+        <div class="draft-actions">
+          <button class="rescan-btn" id="rescanBtn" disabled>Generate initial draft</button>
+          <button class="rescan-btn" id="applyRevision" disabled>Apply evidence update</button>
+        </div>
+        <div id="changeNotice" role="status"></div>
+        <div id="claimList"></div>
+        <div id="llmChecks" aria-live="polite"></div>
+        <p class="scope-note">Synthetic research only. No real financial data, wrongdoing determination, or report filing.</p>
       </div>
     </div>
   </div>
@@ -364,37 +396,12 @@
 
 <section id="pipeline">
   <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="tag">Pipeline</span>
-        <h2>Four agents, one audit trail</h2>
-      </div>
-      <p>Every stage hands off structured, versioned output, so a compliance reviewer can walk back from the final narrative to the raw transaction that triggered it.</p>
-    </div>
+    <div class="section-head"><div><span class="tag">Pipeline</span><h2>Four stages, one evidence trail</h2></div><p>All draft values and references are calculated on the Python server. A later snapshot can change the amount, void a transaction, add conflicting identity evidence or leave the evidence unchanged.</p></div>
     <div class="pipeline">
-      <div class="pl-step">
-        <span class="num">01 / Ingest</span>
-        <h3>Structure the noise</h3>
-        <p>Parses raw transaction logs and free-text notes into a deterministic, machine-readable schema an LLM agent can reason over reliably.</p>
-        <div class="arrow">&rarr;</div>
-      </div>
-      <div class="pl-step">
-        <span class="num">02 / Cross-Reference</span>
-        <h3>Read the customer</h3>
-        <p>Agents pull KYC and behavioral history to test each transaction against the account's normal pattern, not a generic threshold.</p>
-        <div class="arrow">&rarr;</div>
-      </div>
-      <div class="pl-step">
-        <span class="num">03 / Flag</span>
-        <h3>Score the anomaly</h3>
-        <p>A PyTorch anomaly model scores deviation; the agent layer attaches reasoning, so every flag ships with a "why," not just a number.</p>
-        <div class="arrow">&rarr;</div>
-      </div>
-      <div class="pl-step">
-        <span class="num">04 / Draft</span>
-        <h3>Write the SAR</h3>
-        <p>Produces a compliance-formatted narrative with linked evidence, ready for analyst review instead of a blank page.</p>
-      </div>
+      <div class="pl-step"><h3>Load a case</h3><p>Retrieve a fictional before-and-after case from the API.</p><div class="arrow">&rarr;</div></div>
+      <div class="pl-step"><h3>Validate evidence</h3><p>Check identifiers, integer-cent amounts, record versions and states.</p><div class="arrow">&rarr;</div></div>
+      <div class="pl-step"><h3>Draft and cite</h3><p>Compute facts and attach exact versions of the supporting records.</p><div class="arrow">&rarr;</div></div>
+      <div class="pl-step"><h3>Revise and compare</h3><p>Recompute on the updated snapshot, identifying claims or citations that changed.</p></div>
     </div>
   </div>
 </section>
@@ -406,54 +413,54 @@
         <span class="tag">Architecture</span>
         <h2>How the pieces fit</h2>
       </div>
-      <p>LangChain orchestrates the agent handoffs, PyTorch scores anomalies, and the whole pipeline ships as a single reproducible Docker image behind a REST API.</p>
+      <p>The Python API serves both the deterministic baseline and an optional Gemini structured-claim generator. The deterministic verifier checks each model claim and citation against the current snapshot. Model and API results are distinct; only verified claims enter the draft.</p>
     </div>
     <div class="arch-diagram">
-      <svg viewBox="0 0 1040 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture diagram showing transaction data flowing through ingest agent, LangChain orchestrator, PyTorch anomaly model, and SAR narrative output, wrapped in a Docker container behind a REST API">
+      <svg viewBox="0 0 1040 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Local API architecture showing synthetic records, validated snapshots, deterministic claims and a report returned by the API">
         <defs>
           <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
             <path d="M0,0 L8,3 L0,6 Z" fill="#5B6472"/>
           </marker>
         </defs>
 
-        <!-- outer docker boundary -->
+        <!-- Local server boundary -->
         <rect x="20" y="20" width="1000" height="230" fill="none" stroke="#C9C2AE" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <text x="36" y="42" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6472" letter-spacing="1">DOCKER CONTAINER</text>
+        <text x="36" y="42" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6472" letter-spacing="1">LOCAL PYTHON SERVER</text>
 
         <!-- transaction data -->
         <rect x="44" y="110" width="130" height="60" fill="#FBFAF6" stroke="#1B2430"/>
-        <text x="109" y="135" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#1B2430">Raw</text>
-        <text x="109" y="150" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#1B2430">Transactions</text>
+        <text x="109" y="135" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#1B2430">Synthetic</text>
+        <text x="109" y="150" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#1B2430">Case records</text>
 
         <line x1="174" y1="140" x2="222" y2="140" stroke="#5B6472" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-        <!-- LangChain orchestrator -->
+        <!-- Input validation -->
         <rect x="224" y="90" width="180" height="100" fill="#FBFAF6" stroke="#B23A2E" stroke-width="1.5"/>
-        <text x="314" y="128" text-anchor="middle" font-family="Fraunces, serif" font-size="14" font-weight="600" fill="#B23A2E">LangChain</text>
-        <text x="314" y="146" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6472">Agent Orchestrator</text>
-        <text x="314" y="164" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5B6472">ingest &middot; cross-ref &middot; flag</text>
+        <text x="314" y="128" text-anchor="middle" font-family="Fraunces, serif" font-size="14" font-weight="600" fill="#B23A2E">Schema validation</text>
+        <text x="314" y="146" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6472">Versioned snapshot</text>
+        <text x="314" y="164" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5B6472">validate &middot; reconcile</text>
 
         <line x1="404" y1="140" x2="452" y2="140" stroke="#5B6472" stroke-width="1.5" marker-end="url(#arrow)"/>
 
         <!-- customer profile store -->
         <rect x="264" y="216" width="140" height="52" fill="#FBFAF6" stroke="#1B2430"/>
-        <text x="334" y="238" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1B2430">KYC / Profile</text>
-        <text x="334" y="252" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1B2430">Store</text>
+        <text x="334" y="238" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1B2430">Identity records</text>
+        <text x="334" y="252" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1B2430">(fictional)</text>
         <line x1="334" y1="216" x2="314" y2="190" stroke="#5B6472" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-        <!-- PyTorch model -->
+        <!-- Deterministic claim engine -->
         <rect x="454" y="90" width="170" height="100" fill="#FBFAF6" stroke="#1B2430"/>
-        <text x="539" y="128" text-anchor="middle" font-family="Fraunces, serif" font-size="14" font-weight="600" fill="#1B2430">PyTorch</text>
-        <text x="539" y="146" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6472">Anomaly Scoring</text>
-        <text x="539" y="164" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5B6472">deviation model</text>
+        <text x="539" y="128" text-anchor="middle" font-family="Fraunces, serif" font-size="14" font-weight="600" fill="#1B2430">Python engine</text>
+        <text x="539" y="146" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6472">Exact facts</text>
+        <text x="539" y="164" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5B6472">versioned citations</text>
 
         <line x1="624" y1="140" x2="672" y2="140" stroke="#5B6472" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-        <!-- Narrative drafting agent -->
+        <!-- Narrative builder -->
         <rect x="674" y="90" width="180" height="100" fill="#FBFAF6" stroke="#3F6B4E" stroke-width="1.5"/>
-        <text x="764" y="128" text-anchor="middle" font-family="Fraunces, serif" font-size="14" font-weight="600" fill="#3F6B4E">Drafting Agent</text>
-        <text x="764" y="146" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6472">SAR Narrative</text>
-        <text x="764" y="164" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5B6472">+ audit trail</text>
+        <text x="764" y="128" text-anchor="middle" font-family="Fraunces, serif" font-size="14" font-weight="600" fill="#3F6B4E">Report builder</text>
+        <text x="764" y="146" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5B6472">Draft narrative</text>
+        <text x="764" y="164" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5B6472">+ current citations</text>
 
         <line x1="854" y1="140" x2="902" y2="140" stroke="#5B6472" stroke-width="1.5" marker-end="url(#arrow)"/>
 
@@ -469,24 +476,15 @@
 <section id="benchmark">
   <div class="wrap bench-grid">
     <div>
-      <span class="tag">Benchmark</span>
-      <h2 style="font-family:'Fraunces',serif; font-size:30px; font-weight:600; margin-bottom:24px;">Drafting time, measured</h2>
-      <div class="bar-block">
-        <div class="bar-row">
-          <div class="bar-label"><span>Manual baseline</span><span>~100%</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:100%;"></div></div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-label"><span>SAR-GEN pipeline</span><span>substantially lower</span></div>
-          <div class="bar-track"><div class="bar-fill accent" style="width:34%;"></div></div>
-        </div>
-      </div>
-      <p class="bench-note">Benchmarked against a manual analyst baseline for drafting a comparable SAR narrative from the same transaction set.</p>
+      <span class="tag">Pilot evaluation</span>
+      <h2 style="font-family:'Fraunces',serif; font-size:30px; font-weight:600; margin-bottom:24px;">Correct claims and citations</h2>
+      <div class="bar-block" id="benchmarkBars"><p>Loading deterministic controls from the local API…</p></div>
+      <p class="bench-note">96 structured claims across 24 templated synthetic cases, four claims per case. Exact means both the value and evidence versions match.</p>
     </div>
     <div class="bench-callout">
-      <div class="big">&darr;</div>
-      <div class="cap">Report Prep Time</div>
-      <div class="desc">Manual SAR drafting means an analyst reading raw transaction logs, cross-checking a customer's history by hand, and writing the narrative from scratch. The agent pipeline collapses ingest, cross-reference, and first-draft narrative into a single automated pass, leaving the analyst to review and sign off rather than start from zero.</div>
+      <div class="big" id="valueOnly">—</div>
+      <div class="cap">Values correct, without updating citations</div>
+      <div class="desc">These are deliberately simple deterministic controls, not model runs or analyst-time measurements. They motivate testing whether AI agents preserve valid evidence and revise affected claims correctly.</div>
     </div>
   </div>
 </section>
@@ -496,15 +494,15 @@
     <div class="section-head">
       <div>
         <span class="tag">Stack</span>
-        <h2>Built with</h2>
+        <h2>Implemented stack</h2>
       </div>
     </div>
     <div class="chips">
       <span class="chip">Python</span>
-      <span class="chip">LangChain</span>
-      <span class="chip">PyTorch</span>
-      <span class="chip">REST APIs</span>
-      <span class="chip">Docker</span>
+      <span class="chip">Python standard library HTTP</span>
+      <span class="chip">JSON REST API</span>
+      <span class="chip">HTML / CSS / JavaScript</span>
+      <span class="chip">unittest</span>
     </div>
   </div>
 </section>
@@ -512,88 +510,178 @@
 <footer>
   <div class="wrap">
     <div class="cta-row">
-      <h2>Read the code, or fork the pipeline.</h2>
-      <a class="gh-btn" href="#" id="ghLink2">View on GitHub &rarr;</a>
+      <h2>Explore the synthetic case lab.</h2>
+      <a class="gh-btn" href="https://github.com/ChitrakhiGagrani/sar-gen-report-system" id="ghLink2">View on GitHub &rarr;</a>
     </div>
     <div class="foot-meta">
-      <span>SAR-GEN &middot; Jan 2026</span>
-      <span>Case Status: <span style="color:var(--case-red);">CLOSED &middot; REPORT FILED</span></span>
+      <span>SAR-GEN &middot; CaseDelta prototype</span>
+      <span>Status: <span style="color:var(--audit-green);">SYNTHETIC DRAFT ONLY</span></span>
     </div>
   </div>
 </footer>
 
 <script>
-  const sampleSets = [
-    [
-      {id:'TXN-4471', desc:'POS  &middot; Groceries', amt:'$84.20'},
-      {id:'TXN-4472', desc:'Wire &middot; Offshore acct.', amt:'$48,500.00', flag:true, reason:'Wire to unrelated offshore account, 40x customer\\'s median transaction size, no prior history with recipient.'},
-      {id:'TXN-4473', desc:'ATM  &middot; Withdrawal', amt:'$200.00'},
-      {id:'TXN-4474', desc:'Transfer &middot; Internal', amt:'$1,020.00'},
-    ],
-    [
-      {id:'TXN-5102', desc:'Bill Pay &middot; Utilities', amt:'$142.60'},
-      {id:'TXN-5103', desc:'Deposit &middot; Cash', amt:'$9,850.00', flag:true, reason:'Structured cash deposit just under $10,000 reporting threshold, repeated 3x in 48 hours.'},
-      {id:'TXN-5104', desc:'POS &middot; Retail', amt:'$63.10'},
-      {id:'TXN-5105', desc:'Transfer &middot; Payroll', amt:'$2,400.00'},
-    ],
-  ];
-
-  const ledgerEl = document.getElementById('ledger');
-  const narrativeEl = document.getElementById('narrative');
-  const stampEl = document.getElementById('stamp');
-  const caseIdEl = document.getElementById('caseId');
-  const btn = document.getElementById('rescanBtn');
-  let running = false;
-
-  function renderRows(rows){
-    ledgerEl.innerHTML = rows.map(r => `
-      <div class="ledger-row" data-flag="${r.flag ? '1':'0'}">
-        <span>${r.id}</span>
-        <span>${r.desc}</span>
-        <span class="amt">${r.amt}</span>
-        <span class="status-chip ${r.flag ? 'flag':'clear'}">${r.flag ? 'Flag':'Clear'}</span>
-      </div>
-    `).join('');
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const caseSelect = $('caseSelect');
+  const generateBtn = $('rescanBtn');
+  const revisionBtn = $('applyRevision');
+  const draftMode = $('draftMode');
+  const money = cents => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
+  const caseLabel = name => name.replaceAll('_',' ');
+  const claimLabels = {transaction_count:'Posted transactions',total_amount_cents:'Total posted amount',largest_amount_cents:'Largest posted amount',identity_status:'Identity status'};
+  let state = {task:null,initial:null,busy:false};
+  async function request(path,options={}){
+    const response = await fetch(path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+    const body = await response.json();
+    if(!response.ok) throw new Error(body.error || 'HTTP '+response.status);
+    return body;
   }
-
-  async function runScan(){
-    if(running) return;
-    running = true;
-    btn.disabled = true;
-    stampEl.classList.remove('show');
-    narrativeEl.innerHTML = 'Scanning ledger<span class="caret"></span>';
-
-    const set = sampleSets[Math.floor(Math.random()*sampleSets.length)];
-    caseIdEl.textContent = 'CASE-' + (Math.floor(Math.random()*9000)+1000);
-    renderRows(set);
-
-    const rows = [...ledgerEl.querySelectorAll('.ledger-row')];
-    let flaggedRow = null;
-
-    for(let i=0;i<rows.length;i++){
-      await new Promise(res => setTimeout(res, 260));
-      rows[i].classList.add('scanned');
-      if(rows[i].dataset.flag === '1'){
-        rows[i].classList.add('flagged');
-        flaggedRow = set[i];
+  function status(message,error=false){
+    $('apiStatus').textContent=message;
+    $('apiStatus').style.color=error?'var(--case-red)':'var(--audit-green)';
+  }
+  function cell(parent,tag,text,cls){
+    const el=document.createElement(tag);
+    if(cls) el.className=cls;
+    el.textContent=text;
+    parent.appendChild(el);
+    return el;
+  }
+  function updateControls(){
+    caseSelect.disabled=state.busy || !state.task;
+    generateBtn.disabled=state.busy || !state.task;
+    revisionBtn.disabled=state.busy || !state.initial;
+    draftMode.disabled=state.busy;
+  }
+  function clearDraft(){
+    state.initial=null;
+    $('narrative').textContent='Ready to generate the initial draft.';
+    $('changeNotice').textContent='';
+    $('claimList').replaceChildren();
+    $('llmChecks').replaceChildren();
+    $('stamp').classList.remove('show');
+    updateControls();
+  }
+  function renderLedger(snapshot){
+    const ledger=$('ledger');
+    ledger.replaceChildren();
+    $('caseId').textContent=snapshot.case_id;
+    for(const txn of snapshot.transactions){
+      const row=document.createElement('div');
+      row.className='ledger-row scanned'+(txn.state==='void'?' flagged':'');
+      cell(row,'span',txn.id);
+      cell(row,'span','version '+txn.version);
+      cell(row,'span',money(txn.amount_cents),'amt');
+      cell(row,'span',txn.state,'status-chip '+(txn.state==='void'?'flag':'clear'));
+      ledger.appendChild(row);
+    }
+    const identity = document.createElement('div');
+    identity.style.cssText='padding:10px 18px;font-size:12px;color:var(--slate);';
+    identity.textContent='Identity records: '+snapshot.identity.map(r=>r.id+'@v'+r.version+' ('+r.status+')').join('; ');
+    ledger.appendChild(identity);
+  }
+  function renderReport(report,previous){
+    $('narrative').textContent=report.narrative;
+    $('claimList').replaceChildren();
+    let changed=0;
+    for(const [key,claim] of Object.entries(report.claims)){
+      const was=previous?.claims[key];
+      const different=!!was && (was.value!==claim.value || JSON.stringify(was.citations)!==JSON.stringify(claim.citations));
+      if(different) changed++;
+      const row=document.createElement('div');
+      row.className='claim'+(different?' changed':'');
+      const val=key.endsWith('_cents')?money(claim.value):String(claim.value).replaceAll('_',' ');
+      cell(row,'strong',claimLabels[key]+': '+val);
+      cell(row,'small','Evidence: '+claim.citations.join(', '));
+      if(different) cell(row,'small','Updated value or evidence version');
+      $('claimList').appendChild(row);
+    }
+    $('stamp').classList.toggle('show',report.claims.identity_status.value==='unresolved_conflict');
+    $('changeNotice').textContent=previous?changed+' of 4 claims or citation sets changed.':'Initial draft: 4 structured claims.';
+  }
+  function renderModelChecks(info){
+    const panel=$('llmChecks');
+    panel.replaceChildren();
+    if(!info) return;
+    const title=cell(panel,'strong',info.model+' — '+info.exact+'/'+info.n_claims+' exact model claims');
+    title.style.display='block';
+    title.style.marginTop='12px';
+    cell(panel,'p',info.accepted?'Model claims verified; narrative rendered from these claims.':'Model output failed verification. Displayed draft uses deterministic reference; model predictions below are unverified.','scope-note');
+    for(const [key,check] of Object.entries(info.checks)){
+      const row=cell(panel,'div','','claim');
+      cell(row,'strong',claimLabels[key]+': '+(check.exact?'PASS':'FAIL'));
+      const pred=info.model_claims[key];
+      cell(row,'small','Model value: '+String(pred.value)+' · citations: '+pred.citations.join(', '));
+      cell(row,'small','Value '+(check.value_correct?'correct':'incorrect')+'; citations '+(check.citations_correct?'correct':'incorrect'));
+    }
+    cell(panel,'p','Single model call for this snapshot; not a validated model benchmark. Narrative is rendered in Python.','scope-note');
+  }
+  async function selectCase(){
+    state.busy=true;state.task=null;clearDraft();updateControls();
+    try{
+      state.task=await request('/api/sample?case='+encodeURIComponent(caseSelect.value));
+      renderLedger(state.task.initial);
+      status('API connected · '+caseLabel(state.task.revision));
+    }catch(err){status('Could not load case: '+err.message,true);}
+    finally{state.busy=false;updateControls();caseSelect.disabled=caseSelect.options.length===0;}
+  }
+  async function draft(revised){
+    if(state.busy || !state.task || (revised&&!state.initial)) return;
+    state.busy=true; updateControls();
+    const useModel=draftMode.value==='gemini';
+    status(useModel?'Requesting structured claims from Gemini…':(revised?'Applying evidence update…':'Generating initial draft…'));
+    try{
+      const snapshot=revised?state.task.final:state.task.initial;
+      const report=await request(useModel?'/api/llm-draft':'/api/draft',{method:'POST',body:JSON.stringify(useModel?{case_id:snapshot.case_id,phase:revised?'final':'initial'}:snapshot)});
+      renderLedger(snapshot);
+      if(!revised) state.initial=report;
+      renderReport(report,revised?state.initial:null);
+      renderModelChecks(report.llm);
+      status(report.llm?(report.llm.accepted?'Gemini output verified.':'Gemini mismatch — deterministic fallback displayed.'):revised?'Updated draft received from Python API.':'Initial draft received from Python API.');
+    }catch(err){status('Draft failed: '+err.message,true);}
+    finally{state.busy=false;updateControls();}
+  }
+  async function loadEvaluation(){
+    const bars=$('benchmarkBars');
+    try{
+      const {results}=await request('/api/evaluate');
+      const names=[['freeze_old_draft','Frozen draft'],['update_values_only','Value-only update'],['recompute_from_current_snapshot','Recompute current snapshot']];
+      bars.replaceChildren();
+      for(const [key,label] of names){
+        const row=document.createElement('div');row.className='bar-row';
+        const header=cell(row,'div','','bar-label');
+        cell(header,'span',label);cell(header,'span',results[key].exact+'/'+results[key].n_claims);
+        const track=cell(row,'div','','bar-track');
+        const fill=cell(track,'div','','bar-fill'+(key===names[2][0]?' accent':''));
+        fill.style.width=(results[key].exact/results[key].n_claims*100)+'%';
+        track.setAttribute('role','img');track.setAttribute('aria-label',label+': '+results[key].exact+' of '+results[key].n_claims);
+        bars.appendChild(row);
       }
-    }
-
-    await new Promise(res => setTimeout(res, 200));
-
-    if(flaggedRow){
-      stampEl.classList.add('show');
-      narrativeEl.innerHTML = flaggedRow.reason + ' <span class="caret"></span>';
-    } else {
-      narrativeEl.innerHTML = 'No anomalies detected in this batch.<span class="caret"></span>';
-    }
-
-    running = false;
-    btn.disabled = false;
+      $('valueOnly').textContent=results.update_values_only.value_correct+'/'+results.update_values_only.n_claims;
+    }catch(err){bars.textContent='Evaluation unavailable: '+err.message;}
   }
-
-  btn.addEventListener('click', runScan);
-  window.addEventListener('load', () => setTimeout(runScan, 400));
+  async function initialize(){
+    try{
+      await request('/health');
+      try {
+        const config=await request('/api/llm-status');
+        $('geminiOption').disabled=!config.configured;
+        $('geminiOption').textContent=config.configured?'Gemini · '+config.model:'Gemini (key required)';
+        $('modelStatus').textContent=config.configured?'Key configured; provider availability checked only when you request a draft. Only built-in fictional records are sent.':'Gemini optional; offline mode available. Set a local API key and restart to enable.';
+      } catch(err) { $('modelStatus').textContent='Gemini configuration unavailable; offline mode only.'; }
+      const data=await request('/api/cases');
+      caseSelect.replaceChildren();
+      for(const item of data.cases){const option=document.createElement('option');option.value=item.case_id;option.textContent=item.case_id+' · '+caseLabel(item.revision);caseSelect.appendChild(option);}
+      await selectCase();
+    }catch(err){status('Local backend unavailable. Open http://127.0.0.1:8765/ through the running Python server.',true);}
+    loadEvaluation();
+  }
+  caseSelect.addEventListener('change',selectCase);
+  draftMode.addEventListener('change',()=>{if(state.task){clearDraft();renderLedger(state.task.initial);status('Mode changed; generate a new initial draft.');}});
+  generateBtn.addEventListener('click',()=>draft(false));
+  revisionBtn.addEventListener('click',()=>draft(true));
+  initialize();
 </script>
 
 </body>

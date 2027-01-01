@@ -1,0 +1,38 @@
+{
+  "scope": "24 templated synthetic cases, 4 structured claims per case; deterministic sanity check, not LLM results",
+  "results": {
+    "freeze_old_draft": {
+      "exact": 54,
+      "value_correct": 60,
+      "citation_correct": 54,
+      "n_claims": 96,
+      "changed_correct": 0,
+      "changed_total": 42,
+      "unchanged_correct": 54,
+      "unchanged_total": 54,
+      "stale_citations": 36
+    },
+    "update_values_only": {
+      "exact": 54,
+      "value_correct": 96,
+      "citation_correct": 54,
+      "n_claims": 96,
+      "changed_correct": 0,
+      "changed_total": 42,
+      "unchanged_correct": 54,
+      "unchanged_total": 54,
+      "stale_citations": 36
+    },
+    "recompute_from_current_snapshot": {
+      "exact": 96,
+      "value_correct": 96,
+      "citation_correct": 96,
+      "n_claims": 96,
+      "changed_correct": 42,
+      "changed_total": 42,
+      "unchanged_correct": 54,
+      "unchanged_total": 54,
+      "stale_citations": 0
+    }
+  }
+}
