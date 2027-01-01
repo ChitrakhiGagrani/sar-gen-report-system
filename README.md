@@ -1,107 +1,215 @@
-# SAR-GEN — synthetic evidence revision lab
+# SAR-GEN
+### Evidence-Grounded Suspicious Activity Report Generation System
 
-SAR-GEN's original single-file frontend has been connected to a local, dependency-free Python HTTP backend through same-origin JSON requests. It reuses the original visual design. The original frontend simulated a scan with hard-coded sample records and pre-written narratives; the new version calculates the actual synthetic report claims at runtime.
+A research prototype for generating, verifying, and dynamically revising suspicious activity report (SAR) drafts using versioned synthetic financial evidence and optional LLM-assisted claim generation.
 
-**Status:** AI-assisted engineering prototype for a proposed research evaluation. All ledger and identity records are fictional. Optional Gemini calls are supported for fictional fixtures only; no trained fraud model, real AML investigations, analyst-time benchmark, or regulatory filings are performed. Do not enter real financial or customer data or expose this development server publicly.
+**[🚀 Live Application](https://sar-gen.onrender.com/)** | [GitHub Repository](https://github.com/ChitrakhiGagrani/sar-gen-report-system)
 
-## Run on Windows (PowerShell)
+## Overview
 
-Python 3.10+ is required. Open PowerShell in the directory containing this README.
+Financial evidence can change after a report has been drafted. Corrected transaction amounts, voided transactions, and conflicting identity records can make previously generated claims inaccurate or outdated.
 
-```powershell
-python -m unittest -v
-python evaluate.py
-python server.py
-```
+SAR-GEN addresses this problem through evidence-grounded report generation, structured claim verification, versioned citations, and dynamic report revision.
 
-Type **http://127.0.0.1:8765/** into your local browser. Keep the PowerShell server running. If port 8765 is occupied, stop your earlier pilot server with Ctrl+C, or choose a new port:
+## Key Features
 
-```powershell
-python server.py --port 8766
-```
-
-If you use an alternate port, open that port's root URL. Don't open index.html as a local file; it needs the same-origin API.
-
-Select a fictional case, generate the initial draft, then apply the evidence update. The ledger shows the current amounts, record versions and states. The report shows a narrative and each claim's current citations; changed claims are marked. Try the identity-conflict case to see the human-review notice.
-
-## Architecture
-
-```text
-Original HTML/CSS/JS frontend
-      | GET /api/cases, /api/sample, /api/evaluate
-      | POST /api/draft (synthetic case snapshot)
-      v
-Python HTTP server (server.py; localhost only)
-      |
-      +-- fixtures.py: 24 templated paired cases
-      +-- engine.py: schema validation, factual claims and versioned citations
-      +-- evaluate.py: deterministic evaluation controls
-      |
-      v
-Structured claims, current evidence citations, deterministic narrative
-```
-
-### API
-
-| Method | Route | Response |
-|---|---|---|
-| GET | / or /index.html | Integrated frontend |
-| GET | /health | API status |
-| GET | /api/cases | Case IDs and revision types |
-| GET | /api/sample?case=DEMO-01 | Initial and revised fictional case snapshots |
-| POST | /api/draft | Validated, structured draft with evidence citations |
-| GET | /api/evaluate | Actual deterministic control scores |
-
-The synthetic case body includes the boolean `synthetic: true`, case_id, transactions, and identity records. The API rejects inputs not explicitly marked synthetic; this is a basic safeguard, not a reliable real-world data classifier or production security feature.
-
-## Evaluation and tests
-
-Run `python -m unittest -v`: 8 engine tests, 9 HTTP contract tests and 7 mock-provider/verifier tests. Optional Node.js 18+ JavaScript integration check: `node test_frontend.mjs` (starts an isolated Python server on a free port and exercises the actual frontend script through a minimal DOM harness; it does not check visual rendering). No external dependencies are required for the primary app.
-
-| Deterministic control | Correct value | Correct value AND citation |
-|---|---:|---:|
-| Freeze old draft | 60/96 | 54/96 |
-| Update values only | 96/96 | 54/96 |
-| Recompute from current snapshot | 96/96 | 96/96 |
-
-The 24 templated cases consist of amount corrections, transaction voids, identity conflicts and matched no-change controls. Four claims per case yield 96 claim instances. Recomputed output is the deterministic reference and is expected to pass on these deliberately simple tasks. This is not evidence of any LLM's ability or of generalization to real-world cases.
-
-## Next steps
-
-- Run and inspect the integrated interface locally.
-- Run a real model smoke test with a free-tier key; API keys belong only in server environment variables, never in JavaScript or Git.
-- Expand evaluation across model variants, controlled revision strategies, and held-out cases.
-- Add expert-reviewed fictional cases and controlled real model evaluations.
-- Harden security before any external deployment.
-- Clarify research IP terms before publishing fellowship-owned work.
-
-The package is an AI-assisted prototype; review and understand all code before representing it as your work.
-
-## Optional live Gemini mode
-
-The original deterministic mode remains the default. The Gemini adapter sends only predefined fixture records selected by case ID and snapshot phase (never arbitrary financial data). Gemini is asked for four structured claims without receiving gold answers. The local deterministic verifier checks each value and its complete citation set; malformed or incorrect model output is not accepted. A factual draft is rendered in Python from the verified claims, or explicitly from the deterministic reference if a valid-shaped model output fails verification. This is a single-snapshot model evaluation, not a validated benchmark of iterative agents or LLM narrative quality.
-
-1. Visit https://aistudio.google.com/api-keys, sign in and create a key for a free-tier project. Check current quota and do not enable billing if you want free-only use.
-2. In the project PowerShell terminal, enter the key without exposing it in the command history:
-
-```powershell
-$secret = Read-Host "Paste your Gemini API key" -AsSecureString
-$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new("", $secret).Password
-$env:GEMINI_MODEL = "gemini-helium"
-python server.py
-```
-
-3. Open http://127.0.0.1:8765/ and choose Gemini in Drafting mode. Generate the first report, then apply the update. Inspect the model score and the individual checks. Each click initiates one model request; don't run bulk experiments on a limited free quota.
-4. A model score of 4/4 means it matched the four current fixture reference claims and citations, not that the model is generally reliable. A mismatch is presented as a rejected model prediction plus a deterministic report. Provider errors are explicit and never manufactured as model results.
-5. Do not commit a key. The environment variable lasts for the current PowerShell session. Close the terminal or run `Remove-Item Env:GEMINI_API_KEY` when finished.
-
-The default model is a configurable Gemini Helium API model identifier, based on the official model and pricing pages at https://aistudio.google.com/docs/models/gemini-helium and https://aistudio.google.com/docs/pricing. Check the current model/quotas in your account. If it is not available for your project, set GEMINI_MODEL to an available free-tier structured-output model from the provider's console.
-
-### Test status
-
-Run `python -m unittest -v` for 24 deterministic, HTTP and mock-provider tests. The HTTP request is exercised with a mocked response in the automated tests; a real Gemini call requires your API key and network access. No live model performance has been measured by these tests. The optional Node frontend harness exercises the original offline workflow.
+- Evidence-grounded report generation
+- Python-powered backend hosted on Render
+- Optional Google Gemini integration for structured claim generation
+- Deterministic verification of model-generated claims
+- Dynamic report revision after evidence updates
+- Version-controlled evidence citations
+- Identity-conflict detection and human-review flags
+- Interactive financial evidence dashboard
+- 24 paired synthetic financial case studies
+- Reproducible evaluation framework
+- REST API integration
+- Automated testing
 
 ## Live Demo
 
-https://sar-gen-demo.grainyclef4096.chatgpt.site
+Visit: https://sar-gen.onrender.com/
 
+1. Select a synthetic financial case.
+2. Generate the initial report.
+3. Apply an evidence update.
+4. Compare the revised report and supporting citations.
+
+The public application runs on a hosted Python backend. No local installation or API key is required.
+
+Live Gemini integration is available in the developer version.
+
+## System Architecture
+
+```text
+Frontend: HTML, CSS, JavaScript
+              |
+          REST API
+              |
+       Python Backend
+              |
+    +---------+----------+
+    |                    |
+ Synthetic Evidence   Claim Engine
+    |                    |
+    +---------+----------+
+              |
+   Structured Report Claims
+              |
+    Evidence Verification
+              |
+     Versioned Citations
+              |
+      Report Generation
+              |
+       Dynamic Revision
+```
+
+The optional Gemini module generates structured claims, which are validated against the deterministic reference before being accepted.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python |
+| Hosted API | FastAPI, Uvicorn |
+| Local API | Python HTTP Server |
+| LLM Integration | Google Gemini API |
+| Data | Synthetic JSON fixtures |
+| Evaluation | Python |
+| Testing | unittest, Node.js |
+| Deployment | Render |
+| Version Control | GitHub |
+
+## Research Evaluation — CaseDelta
+
+The experimental framework investigates how report-generation systems respond to changes in underlying evidence.
+
+### Research Question
+
+Can evidence-grounded report generation preserve factual accuracy and citation validity when financial evidence changes?
+
+### Experimental Setup
+
+- 24 paired synthetic cases
+- Four structured claims per case
+- 96 evaluated revised claims
+- Four categories of evidence revision
+- Three deterministic comparison strategies
+
+### Experimental Results
+
+| Strategy | Correct Values | Correct Values and Citations | Stale Citations |
+|---|---:|---:|---:|
+| Freeze Original Draft | 60/96 | 54/96 | 36 |
+| Update Values Only | 96/96 | 54/96 | 36 |
+| Recompute Current Evidence | 96/96 | 96/96 | 0 |
+
+### Key Observation
+
+Updating reported values alone does not necessarily ensure that the supporting evidence remains valid.
+
+Recomputation from the current evidence snapshot achieved complete value and citation agreement against the references in this synthetic evaluation.
+
+These results are deterministic pilot findings, not a comprehensive LLM benchmark or evidence of real-world fraud detection performance.
+
+## Gemini Integration
+
+The optional Gemini module:
+
+1. Receives a predefined synthetic evidence snapshot.
+2. Generates four structured claims.
+3. Provides supporting evidence citations.
+4. Passes the generated claims through deterministic verification.
+5. Accepts verified claims or produces an explicitly labeled deterministic fallback.
+
+An initial live Gemini smoke test matched all four reference claims and citations. Further model experiments are required to assess reliability across cases.
+
+API credentials are kept in environment variables and are never embedded in the public frontend.
+
+## Repository Structure
+
+```text
+sar-gen-report-system/
+├── index.html
+├── engine.py
+├── server.py
+├── llm.py
+├── fixtures.py
+├── evaluate.py
+├── results.json
+├── test_engine.py
+├── test_api.py
+├── test_llm.py
+├── test_frontend.mjs
+└── README.md
+```
+
+The hosted FastAPI adapter is currently configured through Render's build process. The repository contains the core implementation and local developer API.
+
+## Local Development
+
+Python 3.10 or above is required.
+
+```bash
+git clone https://github.com/ChitrakhiGagrani/sar-gen-report-system.git
+cd sar-gen-report-system
+python server.py
+```
+
+Open `http://localhost:8765/` for local development only.
+
+For ordinary public access, use the deployed Render application.
+
+## Running Tests
+
+```bash
+python -m unittest -v
+```
+
+Run the deterministic research evaluation:
+
+```bash
+python evaluate.py
+```
+
+Optional frontend integration test:
+
+```bash
+node test_frontend.mjs
+```
+
+### Validation Status
+
+- 24 repository tests passed.
+- Seven additional hosted-service tests passed.
+- Frontend integration test passed.
+- Public deployment and report revision verified.
+
+## Future Research Directions
+
+- Comparative evaluation of multiple language models
+- Evidence-grounded reasoning across complex financial cases
+- Larger and independently reviewed synthetic benchmarks
+- Hallucination and stale-citation detection
+- Multi-step report revision strategies
+- Human-in-the-loop verification
+- Evaluation of model latency and reliability
+- Explainable and trustworthy AI for financial reporting
+
+## Responsible Use
+
+SAR-GEN is an AI-assisted research prototype developed using fictional financial records.
+
+It does not determine criminal activity, perform validated fraud detection, or submit regulatory reports. All generated reports are intended exclusively for research demonstrations and human review.
+
+## Author
+
+**Chitrakshi Gagrani**
+
+B.Tech Computer Science Engineering
+
+Research interests: Artificial Intelligence, Large Language Models, Evidence-Grounded Reasoning, and Trustworthy AI.
+
+[GitHub Profile](https://github.com/ChitrakhiGagrani)
